@@ -1,4 +1,4 @@
-import { prisma } from "./prisma";
+import { prisma, isDatabaseConfigured } from "./prisma";
 import { safeJsonParse } from "./utils";
 
 export interface HeroStat {
@@ -60,6 +60,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
 };
 
 export async function getSiteSettings(): Promise<SiteSettingsMap> {
+  if (!isDatabaseConfigured) {
+    return DEFAULT_SITE_SETTINGS;
+  }
   try {
     const rows = await prisma.websiteSetting.findMany();
     const map: Record<string, string> = {};

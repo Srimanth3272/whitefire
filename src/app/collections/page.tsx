@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { CatalogueClient } from "@/components/product/CatalogueClient";
@@ -14,15 +14,23 @@ export const metadata: Metadata = {
 };
 
 export default async function CollectionsPage() {
-  const [settings, categories, rawProducts] = await Promise.all([
-    getSiteSettings(),
-    prisma.productCategory.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
-    prisma.product.findMany({
-      where: { isPublished: true, isArchived: false },
-      include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    }),
-  ]);
+  const settings = await getSiteSettings();
+  let categories: any[] = [];
+  let rawProducts: any[] = [];
+  if (isDatabaseConfigured) {
+    try {
+      [categories, rawProducts] = await Promise.all([
+        prisma.productCategory.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
+        prisma.product.findMany({
+          where: { isPublished: true, isArchived: false },
+          include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        }),
+      ]);
+    } catch (err) {
+      console.warn("Collections DB fallback:", err instanceof Error ? err.message : err);
+    }
+  }
 
   const initialProducts = rawProducts.map((p) => ({
     ...p,

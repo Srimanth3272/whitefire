@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: route === "" ? 1 : 0.8,
   }));
+
+  if (!isDatabaseConfigured) {
+    return staticRoutes;
+  }
 
   try {
     const [products, posts] = await Promise.all([

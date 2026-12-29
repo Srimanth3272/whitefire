@@ -5,6 +5,8 @@ import { ArrowRight, CheckCircle2, Diamond, Hammer, Globe2, ShieldCheck } from "
 import { getSiteSettings } from "@/lib/settings";
 import { SiteShell } from "@/components/layout/SiteShell";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Manufacturing & Heritage",
   description:

@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { ShowroomClient } from "@/components/showroom/ShowroomClient";
@@ -13,15 +13,20 @@ export const metadata: Metadata = {
 };
 
 export default async function ShowroomPage() {
-  const [settings, rawProducts] = await Promise.all([
-    getSiteSettings(),
-    prisma.product.findMany({
-      where: { isPublished: true, isArchived: false },
-      include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 6,
-    }),
-  ]);
+  const settings = await getSiteSettings();
+  let rawProducts: any[] = [];
+  if (isDatabaseConfigured) {
+    try {
+      rawProducts = await prisma.product.findMany({
+        where: { isPublished: true, isArchived: false },
+        include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 6,
+      });
+    } catch (err) {
+      console.warn("Showroom DB fallback:", err instanceof Error ? err.message : err);
+    }
+  }
 
   const products = rawProducts.map((p) => ({
     ...p,

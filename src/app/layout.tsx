@@ -3,6 +3,8 @@ import "./globals.css";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { getSiteSettings } from "@/lib/settings";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.whitefire.net"),
   title: {
