@@ -1,0 +1,16 @@
+node_modules
+/.next/
+/out/
+.env
+.env.local
+.env.*.local
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+public/uploads/*
+!public/uploads/.gitkeep
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
