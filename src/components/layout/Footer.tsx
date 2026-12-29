@@ -90,12 +90,13 @@ export function Footer({ settings }: { settings: SiteSettingsMap }) {
           <div className="lg:col-span-2 space-y-4">
             <h4 className="wf-eyebrow">Platform</h4>
             <ul className="space-y-2.5 text-sm text-ivory-muted">
+              <li><Link href="/about" className="hover:text-gold-200 transition">About Us</Link></li>
+              <li><Link href="/events" className="hover:text-gold-200 transition">Events &amp; Exhibitions</Link></li>
               <li><Link href="/manufacturing" className="hover:text-gold-200 transition">Manufacturing</Link></li>
               <li><Link href="/showroom" className="hover:text-gold-200 transition">Virtual Showroom</Link></li>
-              <li><Link href="/blog" className="hover:text-gold-200 transition">Insights & Blog</Link></li>
+              <li><Link href="/blog" className="hover:text-gold-200 transition">Insights &amp; Blog</Link></li>
               <li><Link href="/compare" className="hover:text-gold-200 transition">Compare Pieces</Link></li>
-              <li><Link href="/wishlist" className="hover:text-gold-200 transition">My Wishlist</Link></li>
-              <li><Link href="/contact" className="hover:text-gold-200 transition">B2B Enquiries</Link></li>
+              <li><Link href="/contact" className="hover:text-gold-200 transition">Contact &amp; B2B</Link></li>
               <li><Link href="/admin" className="hover:text-gold-200 transition">Admin Portal</Link></li>
             </ul>
           </div>

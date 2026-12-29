@@ -274,3 +274,39 @@ model WebsiteSetting {
   description String?
   updatedAt   DateTime @updatedAt
 }
+
+model Event {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  eventType     String   @default("ATTENDED") // ATTENDED, CONDUCTED, UPCOMING
+  location      String
+  eventDate     String   // Display label e.g. "2024 • Singapore" or ISO date
+  summary       String
+  description   String
+  coverImage    String
+  galleryImages String?  // JSON array of { url, caption, price? }
+  fixedCost     Float?   // Optional admin-configured showcase/exhibition piece fixed price
+  costLabel     String?  // e.g. "Starting Showcase Price" or "Exhibition Entry / Stall"
+  isFeatured    Boolean  @default(false)
+  isPublished   Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([eventType, isPublished])
+  @@index([isFeatured])
+}
+
+model ClientRegistration {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String?
+  email     String
+  phone     String?
+  birthday  String?
+  address   String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}

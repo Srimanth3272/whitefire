@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
+import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from "@/lib/fallback-data";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { CatalogueClient } from "@/components/product/CatalogueClient";
 
@@ -32,19 +33,22 @@ export default async function CollectionsPage() {
     }
   }
 
-  const initialProducts = rawProducts.map((p) => ({
-    ...p,
-    price: settings.show_public_prices && p.priceVisible ? p.price : null,
-    discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
-    displayPriceEnabled: settings.show_public_prices && p.priceVisible,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  }));
+  const finalCategories = categories.length > 0 ? categories : FALLBACK_CATEGORIES;
+  const initialProducts = rawProducts.length > 0
+    ? rawProducts.map((p) => ({
+        ...p,
+        price: settings.show_public_prices && p.priceVisible ? p.price : null,
+        discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
+        displayPriceEnabled: settings.show_public_prices && p.priceVisible,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+      }))
+    : FALLBACK_PRODUCTS;
 
   return (
     <SiteShell settings={settings}>
       <Suspense fallback={<div className="p-20 text-center text-ivory-dim">Loading catalogue...</div>}>
-        <CatalogueClient initialProducts={initialProducts} categories={categories} />
+        <CatalogueClient initialProducts={initialProducts} categories={finalCategories} />
       </Suspense>
     </SiteShell>
   );

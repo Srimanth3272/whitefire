@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Clock, BookOpen, User } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
+import { FALLBACK_BLOG_POSTS } from "@/lib/fallback-data";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { MarkdownRenderer } from "@/components/blog/MarkdownRenderer";
 import { ShareButtons } from "@/components/blog/ShareButtons";
@@ -13,7 +14,11 @@ import { formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await prisma.blogPost.findFirst({ where: { slug: params.slug, status: "PUBLISHED" } });
+  let post: any = null;
+  if (isDatabaseConfigured) {
+    post = await prisma.blogPost.findFirst({ where: { slug: params.slug, status: "PUBLISHED" } }).catch(() => null);
+  }
+  if (!post) post = FALLBACK_BLOG_POSTS.find((p) => p.slug === params.slug) || null;
   if (!post) return { title: "Article Not Found" };
   return {
     title: post.seoTitle || post.title,
@@ -28,27 +33,36 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function BlogDetailPage({ params }: { params: { slug: string } }) {
-  const [settings, post] = await Promise.all([
-    getSiteSettings(),
-    prisma.blogPost.findFirst({
-      where: { slug: params.slug, status: "PUBLISHED" },
-      include: { category: true, tags: { include: { tag: true } } },
-    }),
-  ]);
+  const settings = await getSiteSettings();
+  let post: any = null;
+  let related: any[] = [];
+
+  if (isDatabaseConfigured) {
+    try {
+      post = await prisma.blogPost.findFirst({
+        where: { slug: params.slug, status: "PUBLISHED" },
+        include: { category: true, tags: { include: { tag: true } } },
+      });
+      if (post) {
+        await prisma.blogPost.update({ where: { id: post.id }, data: { viewsCount: { increment: 1 } } }).catch(() => {});
+        related = await prisma.blogPost.findMany({
+          where: { status: "PUBLISHED", id: { not: post.id } },
+          include: { category: true },
+          orderBy: { publishedAt: "desc" },
+          take: 3,
+        });
+      }
+    } catch {
+      // fall through to curated fallback
+    }
+  }
+
+  if (!post) {
+    post = FALLBACK_BLOG_POSTS.find((p) => p.slug === params.slug) || null;
+    related = FALLBACK_BLOG_POSTS.filter((p) => p.slug !== params.slug).slice(0, 3);
+  }
 
   if (!post) notFound();
-
-  await prisma.blogPost.update({
-    where: { id: post.id },
-    data: { viewsCount: { increment: 1 } },
-  }).catch(() => {});
-
-  const related = await prisma.blogPost.findMany({
-    where: { status: "PUBLISHED", id: { not: post.id } },
-    include: { category: true },
-    orderBy: { publishedAt: "desc" },
-    take: 3,
-  });
 
   return (
     <SiteShell settings={settings}>
@@ -88,7 +102,7 @@ export default async function BlogDetailPage({ params }: { params: { slug: strin
         {/* Tags & Sharing */}
         <div className="mt-12 pt-8 border-t border-gold-400/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
-            {post.tags.map((t) => (
+            {post.tags.map((t: { tag: { id: string; name: string } }) => (
               <span key={t.tag.id} className="rounded-full border border-gold-400/20 bg-obsidian-850 px-3 py-1 text-[11px] text-gold-200">
                 #{t.tag.name}
               </span>

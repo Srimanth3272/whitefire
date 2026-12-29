@@ -25,6 +25,7 @@ import {
   X,
   MessageCircle,
   Eye,
+  Calendar,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -39,7 +40,7 @@ import type { SessionAdmin } from "@/lib/auth";
 import { formatCurrency, formatDateTime, getStatusLabel, buildWhatsAppLink } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/blog/MarkdownRenderer";
 
-type TabId = "overview" | "products" | "prices" | "blog" | "enquiries" | "newsletter" | "settings" | "logs";
+type TabId = "overview" | "products" | "prices" | "events" | "blog" | "enquiries" | "newsletter" | "settings" | "logs";
 
 interface AdminProduct {
   id: string;
@@ -95,6 +96,9 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
   const [settingsRows, setSettingsRows] = useState<{ key: string; value: string; group: string; description: string | null }[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [settingsDraft, setSettingsDraft] = useState<Record<string, string>>({});
+  const [eventsList, setEventsList] = useState<any[]>([]);
+  const [eventModal, setEventModal] = useState<any | null>(null);
+  const [eventGallery, setEventGallery] = useState<{ url: string; caption: string; fixedPrice: string }[]>([]);
 
   // Product modal states
   const [productModal, setProductModal] = useState<Partial<AdminProduct> | null>(null);
@@ -152,6 +156,9 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
       } else if (activeTab === "logs") {
         const res = await fetch("/api/admin/logs");
         if (res.ok) setLogs((await res.json()).logs);
+      } else if (activeTab === "events") {
+        const res = await fetch("/api/admin/events");
+        if (res.ok) setEventsList((await res.json()).events);
       }
     } catch {
       showToast("Failed to load section data", "err");
@@ -168,7 +175,7 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
     router.refresh();
   };
 
-  const handleUploadFiles = async (files: FileList | null, target: "product" | "blog") => {
+  const handleUploadFiles = async (files: FileList | null, target: "product" | "blog" | "event" | "eventGallery") => {
     if (!files || files.length === 0) return;
     setUploadingImgs(true);
     try {
@@ -179,8 +186,15 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
       if (!res.ok) throw new Error(data.error || "Upload failed");
       if (target === "product") {
         setProdImageUrls((prev) => [...prev, ...data.urls]);
-      } else if (blogModal) {
+      } else if (target === "blog" && blogModal) {
         setBlogModal({ ...blogModal, coverImage: data.urls[0] });
+      } else if (target === "event" && eventModal) {
+        setEventModal({ ...eventModal, coverImage: data.urls[0] });
+      } else if (target === "eventGallery") {
+        setEventGallery((prev) => [
+          ...prev,
+          ...data.urls.map((u: string) => ({ url: u, caption: "Showcase Jewellery Piece", fixedPrice: "" })),
+        ]);
       }
       showToast(`Uploaded ${data.urls.length} image(s)`);
     } catch (e) {
@@ -188,6 +202,45 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
     } finally {
       setUploadingImgs(false);
     }
+  };
+
+  const saveEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!eventModal) return;
+    const isEdit = Boolean(eventModal.id);
+    const payload = {
+      ...eventModal,
+      fixedCost: eventModal.fixedCost !== "" && eventModal.fixedCost !== null && eventModal.fixedCost !== undefined ? Number(eventModal.fixedCost) : null,
+      galleryImages: eventGallery
+        .filter((g) => g.url.trim())
+        .map((g) => ({
+          url: g.url,
+          caption: g.caption || undefined,
+          fixedPrice: g.fixedPrice ? Number(g.fixedPrice) : null,
+        })),
+    };
+    const res = await fetch(isEdit ? `/api/admin/events/${eventModal.id}` : "/api/admin/events", {
+      method: isEdit ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "Failed to save event", "err");
+      return;
+    }
+    showToast(isEdit ? "Event updated!" : "Event created!");
+    setEventModal(null);
+    loadAll("events");
+  };
+
+  const deleteEvent = async (id: string) => {
+    if (!confirm("Delete this event permanently?")) return;
+    const res = await fetch(`/api/admin/events/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast("Event deleted");
+      loadAll("events");
+    } else showToast("Insufficient permissions", "err");
   };
 
   const saveProduct = async (e: React.FormEvent) => {
@@ -348,6 +401,7 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "products", label: "Products & Pricing", icon: Diamond },
     { id: "prices", label: "Price Audit Trail", icon: History },
+    { id: "events", label: "Events & Costs", icon: Calendar },
     { id: "blog", label: "Blog CMS", icon: FileText },
     { id: "enquiries", label: "Enquiries (B2B)", icon: Mail },
     { id: "newsletter", label: "Newsletter", icon: Users },
@@ -668,6 +722,88 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* ---------- EVENTS & FIXED COSTS TAB (ADMIN ONLY) ---------- */}
+        {tab === "events" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-ivory-dim">
+                Only authenticated admins can add attended/conducted events, upload jewellery showcase photos, and fix showcase prices.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setEventGallery([]);
+                  setEventModal({
+                    title: "",
+                    eventType: "ATTENDED",
+                    location: "Chennai, India",
+                    eventDate: "2026",
+                    summary: "",
+                    description: "",
+                    coverImage: "/images/events/event-pavilion.jpg",
+                    fixedCost: "",
+                    costLabel: "Fixed Showcase Price",
+                    isFeatured: false,
+                    isPublished: true,
+                  });
+                }}
+                className="wf-btn-gold text-xs py-2.5"
+              >
+                <Plus className="h-4 w-4" /> Add Event
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {eventsList.map((ev) => (
+                <div key={ev.id} className="wf-card overflow-hidden flex flex-col">
+                  <img src={ev.coverImage} alt="" className="h-44 w-full object-cover" />
+                  <div className="p-5 flex-1 flex flex-col space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="wf-badge text-[9px]">{ev.eventType}</span>
+                      <span className="text-[11px] text-ivory-dim">{ev.eventDate}</span>
+                    </div>
+                    <h3 className="font-serif text-2xl text-ivory leading-snug">{ev.title}</h3>
+                    <p className="text-xs text-ivory-muted">{ev.location}</p>
+                    <p className="text-xs text-gold-200 font-medium">
+                      {ev.fixedCost ? `Fixed Cost: ${formatCurrency(ev.fixedCost, "INR")}` : "Cost: On Request / Trade"}
+                    </p>
+                    <div className="mt-auto pt-3 flex items-center justify-end gap-2 border-t border-white/5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          let parsedGallery: any[] = [];
+                          try {
+                            parsedGallery = JSON.parse(ev.galleryImages || "[]");
+                          } catch {
+                            parsedGallery = [];
+                          }
+                          setEventGallery(
+                            parsedGallery.map((g) => ({
+                              url: g.url || "",
+                              caption: g.caption || "",
+                              fixedPrice: g.fixedPrice ? String(g.fixedPrice) : "",
+                            }))
+                          );
+                          setEventModal({
+                            ...ev,
+                            fixedCost: ev.fixedCost ?? "",
+                          });
+                        }}
+                        className="rounded-lg border border-white/10 p-1.5 text-ivory-muted hover:text-ivory"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => deleteEvent(ev.id)} className="rounded-lg border border-red-500/20 p-1.5 text-red-300">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -1051,6 +1187,89 @@ export function AdminDashboardClient({ admin }: { admin: SessionAdmin }) {
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setProductModal(null)} className="wf-btn-outline text-xs py-2.5">Cancel</button>
               <button type="submit" className="wf-btn-gold text-xs py-2.5">Save Product</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ============ EVENT ADD/EDIT MODAL (ADMIN ONLY) ============ */}
+      {eventModal && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
+          <form onSubmit={saveEvent} className="wf-card w-full max-w-2xl p-6 space-y-4 my-8 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-2xl text-ivory">{eventModal.id ? "Edit Event & Jewellery Costs" : "Add Event / Exhibition"}</h3>
+              <button type="button" onClick={() => setEventModal(null)} className="text-ivory-dim hover:text-ivory"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input required placeholder="Event Title *" className="wf-input text-xs" value={eventModal.title || ""} onChange={(e) => setEventModal({ ...eventModal, title: e.target.value })} />
+              <select className="wf-input text-xs" value={eventModal.eventType || "ATTENDED"} onChange={(e) => setEventModal({ ...eventModal, eventType: e.target.value })}>
+                <option value="ATTENDED">Event Attended</option>
+                <option value="CONDUCTED">Event Conducted</option>
+                <option value="UPCOMING">Upcoming Showcase</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input required placeholder="Location (e.g. Singapore / Chennai) *" className="wf-input text-xs" value={eventModal.location || ""} onChange={(e) => setEventModal({ ...eventModal, location: e.target.value })} />
+              <input required placeholder="Date / Edition (e.g. Aug 2026) *" className="wf-input text-xs" value={eventModal.eventDate || ""} onChange={(e) => setEventModal({ ...eventModal, eventDate: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="number" min={0} placeholder="Fixed Event / Showcase Cost (INR)" className="wf-input text-xs" value={eventModal.fixedCost ?? ""} onChange={(e) => setEventModal({ ...eventModal, fixedCost: e.target.value })} />
+              <input placeholder="Cost Label (e.g. Featured Bridal Set)" className="wf-input text-xs" value={eventModal.costLabel || ""} onChange={(e) => setEventModal({ ...eventModal, costLabel: e.target.value })} />
+            </div>
+            <input required placeholder="Short Summary *" className="wf-input text-xs" value={eventModal.summary || ""} onChange={(e) => setEventModal({ ...eventModal, summary: e.target.value })} />
+            <textarea required rows={3} placeholder="Full Event Description *" className="wf-input text-xs" value={eventModal.description || ""} onChange={(e) => setEventModal({ ...eventModal, description: e.target.value })} />
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-dashed border-gold-400/30 px-3 py-2 text-xs text-ivory-muted cursor-pointer">
+                <Upload className="h-4 w-4 text-gold-300" /> Upload Cover Photo
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleUploadFiles(e.target.files, "event")} />
+              </label>
+              <label className="inline-flex items-center gap-2 rounded-xl border border-dashed border-gold-400/30 px-3 py-2 text-xs text-gold-200 cursor-pointer">
+                <Upload className="h-4 w-4" /> Add Jewellery Photos to Gallery
+                <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleUploadFiles(e.target.files, "eventGallery")} />
+              </label>
+            </div>
+            {eventGallery.length > 0 && (
+              <div className="space-y-2 border-t border-white/10 pt-3">
+                <p className="text-[11px] uppercase tracking-wider text-gold-300">Event Jewellery Gallery &amp; Per-Item Fixed Cost</p>
+                {eventGallery.map((g, idx) => (
+                  <div key={idx} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <img src={g.url} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0 border border-gold-400/20" />
+                    <input
+                      placeholder="Caption / Piece Name"
+                      className="wf-input py-1.5 text-xs flex-1"
+                      value={g.caption}
+                      onChange={(e) => {
+                        const next = [...eventGallery];
+                        next[idx].caption = e.target.value;
+                        setEventGallery(next);
+                      }}
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Fixed Cost (₹)"
+                      className="wf-input py-1.5 text-xs w-32"
+                      value={g.fixedPrice}
+                      onChange={(e) => {
+                        const next = [...eventGallery];
+                        next[idx].fixedPrice = e.target.value;
+                        setEventGallery(next);
+                      }}
+                    />
+                    <button type="button" onClick={() => setEventGallery(eventGallery.filter((_, i) => i !== idx))} className="text-red-300 p-1">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center gap-4 text-xs text-ivory-muted">
+              <label className="flex items-center gap-2"><input type="checkbox" checked={eventModal.isPublished ?? true} onChange={(e) => setEventModal({ ...eventModal, isPublished: e.target.checked })} /> Published</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={eventModal.isFeatured ?? false} onChange={(e) => setEventModal({ ...eventModal, isFeatured: e.target.checked })} /> Featured</label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setEventModal(null)} className="wf-btn-outline text-xs py-2.5">Cancel</button>
+              <button type="submit" className="wf-btn-gold text-xs py-2.5">Save Event</button>
             </div>
           </form>
         </div>

@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
+import { FALLBACK_PRODUCTS } from "@/lib/fallback-data";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { ShowroomClient } from "@/components/showroom/ShowroomClient";
 
@@ -28,14 +29,16 @@ export default async function ShowroomPage() {
     }
   }
 
-  const products = rawProducts.map((p) => ({
-    ...p,
-    price: settings.show_public_prices && p.priceVisible ? p.price : null,
-    discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
-    displayPriceEnabled: settings.show_public_prices && p.priceVisible,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  }));
+  const products = rawProducts.length > 0
+    ? rawProducts.map((p) => ({
+        ...p,
+        price: settings.show_public_prices && p.priceVisible ? p.price : null,
+        discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
+        displayPriceEnabled: settings.show_public_prices && p.priceVisible,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+      }))
+    : FALLBACK_PRODUCTS.slice(0, 6);
 
   return (
     <SiteShell settings={settings}>

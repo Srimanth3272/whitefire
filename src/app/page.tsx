@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
+import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES, FALLBACK_BLOG_POSTS } from "@/lib/fallback-data";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { HomepageClient } from "@/components/home/HomepageClient";
 
@@ -14,9 +15,9 @@ export default async function HomePage() {
       <SiteShell settings={settings}>
         <HomepageClient
           settings={settings}
-          featuredProducts={[]}
-          categories={[]}
-          latestPosts={[]}
+          featuredProducts={FALLBACK_PRODUCTS}
+          categories={FALLBACK_CATEGORIES}
+          latestPosts={FALLBACK_BLOG_POSTS.slice(0, 3)}
         />
       </SiteShell>
     );
@@ -52,26 +53,32 @@ export default async function HomePage() {
     console.warn("Homepage DB fallback:", err instanceof Error ? err.message : err);
   }
 
-  const featuredProducts = featuredRaw.map((p) => ({
-    ...p,
-    price: settings.show_public_prices && p.priceVisible ? p.price : null,
-    discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
-    displayPriceEnabled: settings.show_public_prices && p.priceVisible,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  }));
+  const featuredProducts = featuredRaw.length > 0
+    ? featuredRaw.map((p) => ({
+        ...p,
+        price: settings.show_public_prices && p.priceVisible ? p.price : null,
+        discountPrice: settings.show_public_prices && p.priceVisible ? p.discountPrice : null,
+        displayPriceEnabled: settings.show_public_prices && p.priceVisible,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+      }))
+    : FALLBACK_PRODUCTS;
 
-  const latestPosts = latestPostsRaw.map((post) => ({
-    ...post,
-    publishedAt: post.publishedAt ? post.publishedAt.toISOString() : null,
-  }));
+  const finalCategories = categories.length > 0 ? categories : FALLBACK_CATEGORIES;
+
+  const latestPosts = latestPostsRaw.length > 0
+    ? latestPostsRaw.map((post) => ({
+        ...post,
+        publishedAt: post.publishedAt ? post.publishedAt.toISOString() : null,
+      }))
+    : FALLBACK_BLOG_POSTS.slice(0, 3);
 
   return (
     <SiteShell settings={settings}>
       <HomepageClient
         settings={settings}
         featuredProducts={featuredProducts}
-        categories={categories}
+        categories={finalCategories}
         latestPosts={latestPosts}
       />
     </SiteShell>

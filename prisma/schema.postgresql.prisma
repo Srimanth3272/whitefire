@@ -280,3 +280,39 @@ model WebsiteSetting {
   description String?
   updatedAt   DateTime @updatedAt
 }
+
+model Event {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  eventType     String   @default("ATTENDED")
+  location      String
+  eventDate     String
+  summary       String
+  description   String
+  coverImage    String
+  galleryImages String?
+  fixedCost     Float?
+  costLabel     String?
+  isFeatured    Boolean  @default(false)
+  isPublished   Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([eventType, isPublished])
+  @@index([isFeatured])
+}
+
+model ClientRegistration {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String?
+  email     String
+  phone     String?
+  birthday  String?
+  address   String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}

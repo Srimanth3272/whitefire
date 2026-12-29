@@ -27,9 +27,10 @@ export function Navbar({ brandShort = "WHITEFIRE", brandSub = "DIAMONDS" }: { br
 
   const links = [
     { href: "/", label: t.home },
+    { href: "/about", label: "About" },
     { href: "/collections", label: t.collections },
+    { href: "/events", label: "Events" },
     { href: "/manufacturing", label: t.manufacturing },
-    { href: "/showroom", label: t.showroom },
     { href: "/blog", label: t.blog },
     { href: "/contact", label: t.contact },
   ];

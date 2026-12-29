@@ -504,6 +504,68 @@ async function main() {
 
   const samplePosts = [
     {
+      title: "Karan Bothra — Best Emerging Entrepreneur, Diamonds Category (2021)",
+      slug: "karan-bothra-best-emerging-entrepreneur-diamonds-2021",
+      categorySlug: "company-announcements",
+      excerpt: "Recognized by Business Mint in April 2021, Director Karan Bothra continues the Bothra family's multi-decade diamond legacy with strict quality checks, modern design concepts, and 100+ trade show appearances.",
+      coverImage: "/images/about-founders.jpg",
+      authorName: "WhiteFire Editorial Desk",
+      authorTitle: "Leadership Spotlight • Chennai",
+      seoTitle: "Karan Bothra — Best Emerging Entrepreneur, Diamonds Category (2021) | WhiteFire Diamonds",
+      metaDescription: "Profile of Karan Bothra, Director of Whitefire Diamonds India Private Limited, honored with the 2021 Best Emerging Entrepreneur Award (Diamonds Category) by Business Mint.",
+      readingTimeMin: 4,
+      isFeatured: true,
+      tags: ["b2b-sourcing", "craftsmanship"],
+      content: `## Best Emerging Entrepreneur — Diamonds Category (2021)
+
+In April 2021, **Karan Bothra**, Director of **Whitefire Diamonds India Private Limited** in Chennai, was honoured with the **Best Emerging Entrepreneur Award (Diamonds Category)** by **Business Mint**.
+
+Hailing from a respected family of diamond merchants backed by decades of industry heritage, Karan leads Whitefire Diamonds — originally founded by his father and uncle (**S. Goutham Bothra** and **S. Mahaveer Bothra**) — bringing modern strategy, international design sensibility, and customer-first transparency to the manufacturing and wholesaling of natural diamonds and diamond-studded jewellery worldwide.
+
+## Uncompromising Quality for South India
+
+South India is celebrated as one of the most quality-conscious diamond markets in the world. Under Karan Bothra and the Whitefire team:
+
+- Every diamond leaving the Chennai workshop undergoes **multiple rounds of strict quality checks** before reaching retailers or end wearers.
+- Whitefire has earned recognition among retail jewellers for achieving some of the **lowest rejection rates during selection**, backed by disciplined grading and precision setting standards.
+- The company delivers complete collections across **22K Closed Setting**, **18K Open Setting**, **Platinum Jewellery**, **200+ ready-stock Nose Pins**, and **certified Solitaires**.
+
+## Innovation, Travel & 100+ Trade Shows
+
+A second-generation entrepreneur with a natural flair for diamonds, Karan has introduced fresh concepts in diamond jewellery design inspired by extensive travel across global jewellery fairs and expos.
+
+Over the years, **Whitefire Diamonds has participated in more than 100 trade shows** across India and internationally — including prominent platforms such as **IIJS (India International Jewellery Show)** and international showcases like **Singapore** — building trusted partnerships across the entire diamond supply chain.
+
+## Relationship-Driven Millennial Leadership
+
+Known throughout the trade for strong networking and transparent business ethics, Karan believes trust between wholesaler, retailer, and family buyer is the true cornerstone of the diamond industry. His fresh outlook continues to modernize marketing, digital presentation, and manufacturing excellence for the next generation of Whitefire Diamonds India Pvt Ltd.`,
+    },
+    {
+      title: "From Mine to Market: Inside WhiteFire's Chennai & Belgium Diamond Network",
+      slug: "mine-to-market-whitefire-chennai-belgium-network",
+      categorySlug: "events-and-exhibitions",
+      excerpt: "Learn how the WhiteFire Group of Companies — including export arm Gee Beers Exports and international associations in Belgium — supports reliable global diamond sourcing.",
+      coverImage: "/images/events/event-mine-to-market.jpg",
+      authorName: "WhiteFire Editorial Desk",
+      authorTitle: "Global Trade Briefing",
+      seoTitle: "WhiteFire Group & Gee Beers Exports | Chennai to Belgium Diamond Network",
+      metaDescription: "Inside WhiteFire Diamonds India Pvt Ltd, Gee Beers Exports, its diamond cutting facility, and close international business associations in Belgium.",
+      readingTimeMin: 4,
+      isFeatured: false,
+      tags: ["b2b-sourcing", "craftsmanship"],
+      content: `## Three Decades of Diamond Heritage
+
+Headquartered in **T. Nagar, Chennai**, the **WhiteFire Group of Companies** unites **WhiteFire Diamonds India Private Limited** with **Gee Beers Exports** — its dedicated export unit and diamond cutting facility.
+
+## Global Associations & Sourcing Discipline
+
+With close international business associations including links in **Belgium**, one of the world's foremost diamond trading hubs, the group ensures steady access to natural rough and polished stones across exacting colour and clarity standards.
+
+## Complete Precious Metal Capabilities
+
+From our Chennai workshops, the group manufactures diamond-studded jewellery across **Yellow Gold, White Gold, Rose Gold, and Platinum**, supplying leading jewellery showrooms across India and international markets.`,
+    },
+    {
       title: "Closed Setting vs Open Setting: Choosing the Right Diamond Craftsmanship",
       slug: "closed-setting-vs-open-setting-diamond-craftsmanship",
       categorySlug: "manufacturing-excellence",
@@ -706,7 +768,94 @@ Store diamond pieces separately inside soft cloth-lined compartments so neighbou
     });
   }
 
-  // 10. Activity Log seed
+  // 10. Seed Events & Exhibitions (From verified WhiteFire archive collage)
+  const seedEvents = [
+    {
+      title: "WhiteFire International Showcase — Singapore (Booth G31)",
+      slug: "whitefire-international-showcase-singapore-g31",
+      eventType: "ATTENDED",
+      location: "Singapore",
+      eventDate: "International Trade Edition",
+      summary: "Showcased WhiteFire natural diamond jewellery and WhiteFire Platinum collections to Southeast Asian retail and private buyers at Booth G31.",
+      description: "At Singapore's premier international jewellery exhibition, WhiteFire Diamonds presented its signature diamond-studded gold and platinum ranges alongside solitaire offerings. Visitors experienced both traditional South Indian closed-setting masterpieces and sleek contemporary open-setting jewellery.",
+      coverImage: "/images/events/event-singapore.jpg",
+      galleryImages: JSON.stringify([
+        { url: "/images/events/event-singapore.jpg", caption: "WhiteFire team at Booth G31, Singapore" },
+        { url: "/images/solitaire-platinum.jpg", caption: "Platinum Solitaire Showcase", fixedPrice: 412000 },
+        { url: "/images/pendant-spotlight.jpg", caption: "18K Halo Diamond Pendant", fixedPrice: 198000 },
+      ]),
+      fixedCost: null,
+      costLabel: "Exhibition Showcase — Contact for Trade Quote",
+      isFeatured: true,
+      sortOrder: 1,
+    },
+    {
+      title: "Mine to Market — Signature Exhibition Pavilion",
+      slug: "mine-to-market-signature-exhibition-pavilion",
+      eventType: "CONDUCTED",
+      location: "Chennai & National Trade Fairs, India",
+      eventDate: "Flagship Pavilion Series",
+      summary: "WhiteFire's curated 'Welcome to the World of White Fire — Mine to Market' walkthrough highlighting diamond cutting and workshop craftsmanship.",
+      description: "Designed as an immersive buyer pavilion, the Mine to Market showcase guided retail jewellers from rough diamond selection through Gee Beers Exports cutting facilities to finished 22K closed-setting and 18K open-setting jewellery ready for showroom counters.",
+      coverImage: "/images/events/event-mine-to-market.jpg",
+      galleryImages: JSON.stringify([
+        { url: "/images/events/event-mine-to-market.jpg", caption: "Mine to Market Pavilion Entrance" },
+        { url: "/images/events/event-diamond-display.jpg", caption: "Diamond Display Lounge" },
+        { url: "/images/hero-necklace.jpg", caption: "Featured Bridal Pear Drop Set", fixedPrice: 649000 },
+      ]),
+      fixedCost: 649000,
+      costLabel: "Featured Showcase Set (Indicative)",
+      isFeatured: true,
+      sortOrder: 2,
+    },
+    {
+      title: "IIJS & National Jewellery Trade Show Pavilion",
+      slug: "iijs-national-jewellery-trade-show-pavilion",
+      eventType: "ATTENDED",
+      location: "Mumbai & Major Indian Trade Hubs",
+      eventDate: "100+ Trade Shows Milestone",
+      summary: "Representing WhiteFire Diamonds across more than 100 domestic and national jewellery trade shows including the IIJS exhibition series.",
+      description: "WhiteFire has participated in over 100 trade shows across India over the years, welcoming showrooms, distributors, and bridal buyers to inspect ready-stock nose pins, closed-setting heirlooms, and certified solitaires firsthand.",
+      coverImage: "/images/events/event-pavilion.jpg",
+      galleryImages: JSON.stringify([
+        { url: "/images/events/event-pavilion.jpg", caption: "WhiteFire Signature Exhibition Booth" },
+        { url: "/images/events/event-trade-stall.jpg", caption: "Buyer Consultation Desk" },
+        { url: "/images/tennis-bracelet.jpg", caption: "Radiant Tennis Bracelet Display", fixedPrice: 468000 },
+      ]),
+      fixedCost: null,
+      costLabel: "B2B Trade Buyers Only",
+      isFeatured: false,
+      sortOrder: 3,
+    },
+    {
+      title: "International Partner Delegation & Recognition Meet",
+      slug: "international-partner-delegation-recognition-meet",
+      eventType: "CONDUCTED",
+      location: "T. Nagar, Chennai Headquarters",
+      eventDate: "Chennai Hosted Event",
+      summary: "Hosting international diamond associates and trade delegates at WhiteFire's Chennai office for sourcing reviews and commemorative awards.",
+      description: "Bringing together partners from global diamond trading centers including Belgium and Southeast Asia, WhiteFire hosts private review sessions in Chennai celebrating decades of trusted supply-chain collaboration.",
+      coverImage: "/images/events/event-recognition.jpg",
+      galleryImages: JSON.stringify([
+        { url: "/images/events/event-recognition.jpg", caption: "Partner recognition ceremony in Chennai" },
+        { url: "/images/about-founders.jpg", caption: "Founders & Leadership Team" },
+      ]),
+      fixedCost: null,
+      costLabel: "By Invitation Only",
+      isFeatured: false,
+      sortOrder: 4,
+    },
+  ];
+
+  for (const ev of seedEvents) {
+    await prisma.event.upsert({
+      where: { slug: ev.slug },
+      update: {},
+      create: { ...ev, isPublished: true },
+    });
+  }
+
+  // 11. Activity Log seed
   const logCount = await prisma.adminActivityLog.count();
   if (logCount === 0) {
     await prisma.adminActivityLog.create({
